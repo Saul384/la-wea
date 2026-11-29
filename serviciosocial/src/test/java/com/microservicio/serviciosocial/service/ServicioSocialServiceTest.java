@@ -83,8 +83,8 @@ class ServicioSocialServiceTest {
     @Test
     @DisplayName("Debe rechazar la creación si el alumno ya tiene un servicio social registrado")
     void testCrearRechazaDuplicado() {
-        when(clientFeignAlumno.buscarPorId(1L)).thenReturn(alumnoPrueba);
-
+        // La regla de duplicidad se evalúa antes de consultar al Microservicio A,
+        // por lo que no se requiere stub de Feign y se verifica que no se invoque.
         ServicioSocial existente = new ServicioSocial();
         existente.setId(5L);
         existente.setAlumnoId(1L);
@@ -96,6 +96,78 @@ class ServicioSocialServiceTest {
         ResponseStatusException ex = assertThrows(ResponseStatusException.class, () -> service.crear(datos));
         assertTrue(ex.getReason().contains("ya cuenta con un Servicio Social registrado"));
         verify(repository, never()).save(any(ServicioSocial.class));
+        verifyNoInteractions(clientFeignAlumno);
+    }
+
+    @Test
+    @DisplayName("Debe rechazar con HTTP 400 si el alumno no existe en el Microservicio A (Feign 404)")
+    void testCrearRechazaAlumnoInexistente() {
+        when(repository.findByAlumnoId(999L)).thenReturn(Collections.emptyList());
+        feign.Request request = feign.Request.create(feign.Request.HttpMethod.GET, "/api/alumno/999",
+                java.util.Map.of(), null, java.nio.charset.StandardCharsets.UTF_8, null);
+        when(clientFeignAlumno.buscarPorId(999L))
+                .thenThrow(new feign.FeignException.NotFound("Not Found", request, null, null));
+
+        ServicioSocialDto datos = new ServicioSocialDto();
+        datos.setAlumnoId(999L);
+
+        ResponseStatusException ex = assertThrows(ResponseStatusException.class, () -> service.crear(datos));
+        assertEquals(400, ex.getStatusCode().value());
+        assertTrue(ex.getReason().contains("no existe"));
+        verify(repository, never()).save(any(ServicioSocial.class));
+    }
+
+    @Test
+    @DisplayName("Debe pasar a LIBERADO al actualizar horas hasta cubrir las totales")
+    void testActualizarLiberaAlCumplirHoras() {
+        ServicioSocial registro = new ServicioSocial();
+        registro.setId(7L);
+        registro.setAlumnoId(1L);
+        registro.setInstitucion("DIF");
+        registro.setHorasAcumuladas(400);
+        registro.setHorasTotales(480);
+        registro.setEstado("EN PROCESO");
+        when(repository.findById(7L)).thenReturn(Optional.of(registro));
+        when(repository.save(any(ServicioSocial.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        ServicioSocialDto cambios = new ServicioSocialDto();
+        cambios.setHorasAcumuladas(480);
+
+        ServicioSocialDto resultado = service.actualizar(7L, cambios);
+
+        assertEquals(480, resultado.getHorasAcumuladas());
+        assertEquals("LIBERADO", resultado.getEstado());
+    }
+
+    @Test
+    @DisplayName("No debe permitir forzar LIBERADO si las horas no se han cubierto")
+    void testNoPermiteLiberarSinHoras() {
+        ServicioSocial registro = new ServicioSocial();
+        registro.setId(8L);
+        registro.setAlumnoId(1L);
+        registro.setInstitucion("DIF");
+        registro.setHorasAcumuladas(150);
+        registro.setHorasTotales(480);
+        registro.setEstado("EN PROCESO");
+        when(repository.findById(8L)).thenReturn(Optional.of(registro));
+        when(repository.save(any(ServicioSocial.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        ServicioSocialDto cambios = new ServicioSocialDto();
+        cambios.setEstado("LIBERADO");
+
+        ServicioSocialDto resultado = service.actualizar(8L, cambios);
+
+        assertEquals("EN PROCESO", resultado.getEstado());
+    }
+
+    @Test
+    @DisplayName("Debe responder 404 al actualizar un registro inexistente")
+    void testActualizarInexistente() {
+        when(repository.findById(99L)).thenReturn(Optional.empty());
+
+        ResponseStatusException ex = assertThrows(ResponseStatusException.class,
+                () -> service.actualizar(99L, new ServicioSocialDto()));
+        assertEquals(404, ex.getStatusCode().value());
     }
 
     @Test
@@ -141,7 +213,7 @@ class ServicioSocialServiceTest {
 
         assertTrue(status.getTieneServicio());
         assertEquals(50.0, status.getPorcentajeAvance());
-        assertEquals("EN_PROCESO", status.getEstado());
+        assertEquals("EN PROCESO", status.getEstado());
         assertTrue(status.getMensaje().contains("Faltan 240 horas"));
     }
 

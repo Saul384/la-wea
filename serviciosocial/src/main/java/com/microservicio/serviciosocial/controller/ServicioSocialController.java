@@ -18,33 +18,33 @@ public class ServicioSocialController {
     @Autowired
     private ServicioSocialService service;
 
-    @GetMapping
+    @GetMapping({"", "/"})
     public List<ServicioSocialDto> listar() {
         return service.listar();
     }
 
-    @GetMapping("/{id:\\d+}")
+    @GetMapping({"/{id:\\d+}", "/{id:\\d+}/"})
     public ServicioSocialDto buscar(@PathVariable Long id) {
         return service.buscar(id);
     }
 
-    @PostMapping
+    @PostMapping({"", "/"})
     public ServicioSocialDto crear(@RequestBody ServicioSocialDto datos) {
         return service.crear(datos);
     }
 
-    @PutMapping("/{id:\\d+}")
+    @PutMapping({"/{id:\\d+}", "/{id:\\d+}/"})
     public ServicioSocialDto actualizar(@PathVariable Long id, @RequestBody ServicioSocialDto datos) {
         return service.actualizar(id, datos);
     }
 
-    @DeleteMapping("/{id:\\d+}")
+    @DeleteMapping({"/{id:\\d+}", "/{id:\\d+}/"})
     public ResponseEntity<String> eliminar(@PathVariable Long id) {
         service.eliminar(id);
         return ResponseEntity.ok("Registro de Servicio Social eliminado correctamente.");
     }
 
-    @GetMapping("/con-alumno")
+    @GetMapping({"/con-alumno", "/con-alumno/"})
     public ResponseEntity<List<ServicioSocialListDto>> listarConAlumnos() {
         return ResponseEntity.ok(service.listarConAlumnos());
     }
@@ -52,12 +52,12 @@ public class ServicioSocialController {
     /**
      * Consulta el status y avance de servicio social de un alumno por su ID
      */
-    @GetMapping("/alumno/{alumnoId:\\d+}")
+    @GetMapping({"/alumno/{alumnoId:\\d+}", "/alumno/{alumnoId:\\d+}/"})
     public ResponseEntity<StatusServicioSocialDto> obtenerStatusPorAlumno(@PathVariable Long alumnoId) {
         return ResponseEntity.ok(service.obtenerStatusPorAlumno(alumnoId));
     }
 
-    @PostMapping("/insertar-datos-iniciales")
+    @PostMapping({"/insertar-datos-iniciales", "/insertar-datos-iniciales/"})
     public ResponseEntity<List<ServicioSocialDto>> insertarDatosIniciales() {
         return ResponseEntity.ok(service.insertarDatosIniciales());
     }
