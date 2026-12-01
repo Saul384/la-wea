@@ -10,9 +10,6 @@ RUN --mount=type=cache,target=/root/.m2 mvn clean package -DskipTests -B
 FROM eclipse-temurin:21-jre-alpine
 WORKDIR /app
 
-# Directorio para persistir la base de datos H2 mediante volumen Docker
-RUN mkdir -p /app/data
-
 COPY --from=build /app/target/microb-0.0.1-SNAPSHOT.jar app.jar
 
 EXPOSE 8082

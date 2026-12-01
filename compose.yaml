@@ -42,6 +42,29 @@ services:
       start_period: 25s
     restart: unless-stopped
 
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Define MYSQL_ROOT_PASSWORD en .env}
+      MYSQL_USER: microservicios
+      MYSQL_PASSWORD: ${MYSQL_APP_PASSWORD:?Define MYSQL_APP_PASSWORD en .env}
+    ports:
+      - "127.0.0.1:${MYSQL_PORT:-3306}:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./mysql:/docker-entrypoint-initdb.d:ro
+    networks:
+      - microservicios-net
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - MYSQL_PWD="$$MYSQL_PASSWORD" mysql --protocol=TCP -h 127.0.0.1 -u "$$MYSQL_USER" -D msa -e "SELECT 1"
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+    restart: unless-stopped
+
   msa:
     build:
       context: ./msa
@@ -57,13 +80,11 @@ services:
       EUREKA_INSTANCE_PREFER_IP_ADDRESS: "true"
       SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI: ${JWT_ISSUER_URI:-http://localhost:9000}
       SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: ${JWT_JWK_SET_URI:-http://auth-server:9000/oauth2/jwks}
-      SPRING_DATASOURCE_URL: ${MSA_DATASOURCE_URL:-jdbc:h2:file:/app/data/msadb}
-      SPRING_DATASOURCE_USERNAME: ${H2_USERNAME:-sa}
-      SPRING_DATASOURCE_PASSWORD: ${H2_PASSWORD:-}
-      SPRING_H2_CONSOLE_SETTINGS_WEB_ALLOW_OTHERS: "true"
-    volumes:
-      - msa_data:/app/data
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/msa
+      SPRING_DATASOURCE_PASSWORD: ${MYSQL_APP_PASSWORD:?Define MYSQL_APP_PASSWORD en .env}
     depends_on:
+      mysql:
+        condition: service_healthy
       eurekaserver:
         condition: service_healthy
       auth-server:
@@ -93,13 +114,11 @@ services:
       EUREKA_INSTANCE_PREFER_IP_ADDRESS: "true"
       SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI: ${JWT_ISSUER_URI:-http://localhost:9000}
       SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: ${JWT_JWK_SET_URI:-http://auth-server:9000/oauth2/jwks}
-      SPRING_DATASOURCE_URL: ${MICROB_DATASOURCE_URL:-jdbc:h2:file:/app/data/msbDB}
-      SPRING_DATASOURCE_USERNAME: ${H2_USERNAME:-sa}
-      SPRING_DATASOURCE_PASSWORD: ${H2_PASSWORD:-}
-      SPRING_H2_CONSOLE_SETTINGS_WEB_ALLOW_OTHERS: "true"
-    volumes:
-      - microb_data:/app/data
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/microb
+      SPRING_DATASOURCE_PASSWORD: ${MYSQL_APP_PASSWORD:?Define MYSQL_APP_PASSWORD en .env}
     depends_on:
+      mysql:
+        condition: service_healthy
       eurekaserver:
         condition: service_healthy
       auth-server:
@@ -110,6 +129,183 @@ services:
       - microservicios-net
     healthcheck:
       test: ["CMD-SHELL", "wget -S -O /dev/null http://127.0.0.1:8082/ 2>&1 | grep -q 'HTTP/' || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    restart: unless-stopped
+
+  alumnos:
+    build:
+      context: ./alumnos
+      dockerfile: Dockerfile
+    container_name: alumnos
+    hostname: alumnos
+    ports:
+      - "${ALUMNOS_PORT:-8083}:8083"
+    environment:
+      SERVER_PORT: 8083
+      EUREKA_URI: ${EUREKA_URI:-http://eurekaserver:8761/eureka/}
+      EUREKA_INSTANCE_HOSTNAME: alumnos
+      EUREKA_INSTANCE_PREFER_IP_ADDRESS: "true"
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI: ${JWT_ISSUER_URI:-http://localhost:9000}
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: ${JWT_JWK_SET_URI:-http://auth-server:9000/oauth2/jwks}
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/alumnos
+      SPRING_DATASOURCE_PASSWORD: ${MYSQL_APP_PASSWORD:?Define MYSQL_APP_PASSWORD en .env}
+      ASIGNATURAS_URL: http://asignaturas:8084
+    depends_on:
+      mysql:
+        condition: service_healthy
+      eurekaserver:
+        condition: service_healthy
+      auth-server:
+        condition: service_healthy
+    networks:
+      - microservicios-net
+    healthcheck:
+      test: ["CMD-SHELL", "wget -S -O /dev/null http://127.0.0.1:8083/ 2>&1 | grep -q 'HTTP/' || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    restart: unless-stopped
+
+  asignaturas:
+    build:
+      context: ./asignaturas
+      dockerfile: Dockerfile
+    container_name: asignaturas
+    hostname: asignaturas
+    ports:
+      - "${ASIGNATURAS_PORT:-8084}:8084"
+    environment:
+      SERVER_PORT: 8084
+      EUREKA_URI: ${EUREKA_URI:-http://eurekaserver:8761/eureka/}
+      EUREKA_INSTANCE_HOSTNAME: asignaturas
+      EUREKA_INSTANCE_PREFER_IP_ADDRESS: "true"
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI: ${JWT_ISSUER_URI:-http://localhost:9000}
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: ${JWT_JWK_SET_URI:-http://auth-server:9000/oauth2/jwks}
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/asignaturas
+      SPRING_DATASOURCE_PASSWORD: ${MYSQL_APP_PASSWORD:?Define MYSQL_APP_PASSWORD en .env}
+      CARRERAS_URL: http://microb:8082
+    depends_on:
+      mysql:
+        condition: service_healthy
+      eurekaserver:
+        condition: service_healthy
+      auth-server:
+        condition: service_healthy
+    networks:
+      - microservicios-net
+    healthcheck:
+      test: ["CMD-SHELL", "wget -S -O /dev/null http://127.0.0.1:8084/ 2>&1 | grep -q 'HTTP/' || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    restart: unless-stopped
+
+  serviciosocial:
+    build:
+      context: ./serviciosocial
+      dockerfile: Dockerfile
+    container_name: serviciosocial
+    hostname: serviciosocial
+    ports:
+      - "${SERVICIOSOCIAL_PORT:-8085}:8085"
+    environment:
+      SERVER_PORT: 8085
+      EUREKA_URI: ${EUREKA_URI:-http://eurekaserver:8761/eureka/}
+      EUREKA_INSTANCE_HOSTNAME: serviciosocial
+      EUREKA_INSTANCE_PREFER_IP_ADDRESS: "true"
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI: ${JWT_ISSUER_URI:-http://localhost:9000}
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: ${JWT_JWK_SET_URI:-http://auth-server:9000/oauth2/jwks}
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/serviciosocial
+      SPRING_DATASOURCE_PASSWORD: ${MYSQL_APP_PASSWORD:?Define MYSQL_APP_PASSWORD en .env}
+      ALUMNOS_URL: http://alumnos:8083
+    depends_on:
+      mysql:
+        condition: service_healthy
+      eurekaserver:
+        condition: service_healthy
+      auth-server:
+        condition: service_healthy
+    networks:
+      - microservicios-net
+    healthcheck:
+      test: ["CMD-SHELL", "wget -S -O /dev/null http://127.0.0.1:8085/ 2>&1 | grep -q 'HTTP/' || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    restart: unless-stopped
+
+  grupos:
+    build:
+      context: ./grupos
+      dockerfile: Dockerfile
+    container_name: grupos
+    hostname: grupos
+    ports:
+      - "${GRUPOS_PORT:-8086}:8086"
+    environment:
+      SERVER_PORT: 8086
+      EUREKA_URI: ${EUREKA_URI:-http://eurekaserver:8761/eureka/}
+      EUREKA_INSTANCE_HOSTNAME: grupos
+      EUREKA_INSTANCE_PREFER_IP_ADDRESS: "true"
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI: ${JWT_ISSUER_URI:-http://localhost:9000}
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: ${JWT_JWK_SET_URI:-http://auth-server:9000/oauth2/jwks}
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/grupos
+      SPRING_DATASOURCE_PASSWORD: ${MYSQL_APP_PASSWORD:?Define MYSQL_APP_PASSWORD en .env}
+      ASIGNATURAS_URL: http://asignaturas:8084
+      MAESTROS_URL: http://maestros:8087
+    depends_on:
+      mysql:
+        condition: service_healthy
+      eurekaserver:
+        condition: service_healthy
+      auth-server:
+        condition: service_healthy
+    networks:
+      - microservicios-net
+    healthcheck:
+      test: ["CMD-SHELL", "wget -S -O /dev/null http://127.0.0.1:8086/ 2>&1 | grep -q 'HTTP/' || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    restart: unless-stopped
+
+  maestros:
+    build:
+      context: ./maestros
+      dockerfile: Dockerfile
+    container_name: maestros
+    hostname: maestros
+    ports:
+      - "${MAESTROS_PORT:-8087}:8087"
+    environment:
+      SERVER_PORT: 8087
+      EUREKA_URI: ${EUREKA_URI:-http://eurekaserver:8761/eureka/}
+      EUREKA_INSTANCE_HOSTNAME: maestros
+      EUREKA_INSTANCE_PREFER_IP_ADDRESS: "true"
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI: ${JWT_ISSUER_URI:-http://localhost:9000}
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: ${JWT_JWK_SET_URI:-http://auth-server:9000/oauth2/jwks}
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/maestros
+      SPRING_DATASOURCE_PASSWORD: ${MYSQL_APP_PASSWORD:?Define MYSQL_APP_PASSWORD en .env}
+      ASIGNATURAS_URL: http://asignaturas:8084
+      GRUPOS_URL: http://grupos:8086
+    depends_on:
+      mysql:
+        condition: service_healthy
+      eurekaserver:
+        condition: service_healthy
+      auth-server:
+        condition: service_healthy
+    networks:
+      - microservicios-net
+    healthcheck:
+      test: ["CMD-SHELL", "wget -S -O /dev/null http://127.0.0.1:8087/ 2>&1 | grep -q 'HTTP/' || exit 1"]
       interval: 10s
       timeout: 5s
       retries: 10
@@ -136,6 +332,16 @@ services:
         condition: service_healthy
       microb:
         condition: service_healthy
+      alumnos:
+        condition: service_healthy
+      asignaturas:
+        condition: service_healthy
+      serviciosocial:
+        condition: service_healthy
+      grupos:
+        condition: service_healthy
+      maestros:
+        condition: service_healthy
     networks:
       - microservicios-net
     healthcheck:
@@ -151,5 +357,4 @@ networks:
     driver: bridge
 
 volumes:
-  msa_data:
-  microb_data:
+  mysql_data:
