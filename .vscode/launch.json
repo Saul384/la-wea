@@ -2,6 +2,226 @@
     "configurations": [
         {
             "type": "java",
+            "name": "eurekaserver (local MySQL)",
+            "request": "launch",
+            "mainClass": "com.idgs17.eureka.eurekaserver.EurekaserverApplication",
+            "projectName": "eurekaserver",
+            "cwd": "${workspaceFolder}/eurekaserver",
+            "envFile": "${workspaceFolder}/.vscode/.env",
+            "env": {
+                "SERVER_PORT": "8761",
+                "EUREKA_URI": "http://localhost:8761/eureka/",
+                "EUREKA_INSTANCE_HOSTNAME": "localhost",
+                "EUREKA_INSTANCE_PREFER_IP_ADDRESS": "true",
+                "EUREKA_INSTANCE_IP_ADDRESS": "127.0.0.1",
+                "SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI": "http://localhost:9000",
+                "SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI": "http://localhost:9000/oauth2/jwks",
+                "MSA_URL": "http://localhost:8081"
+            },
+            "javaExec": "C:/Program Files/Eclipse Adoptium/jdk-21.0.2.13-hotspot/bin/java.exe",
+            "console": "integratedTerminal",
+            "vmArgs": "-Xms64m -Xmx256m"
+        },
+        {
+            "type": "java",
+            "name": "server (local MySQL)",
+            "request": "launch",
+            "mainClass": "com.authorization_server.server.ServerApplication",
+            "projectName": "server",
+            "cwd": "${workspaceFolder}/server",
+            "envFile": "${workspaceFolder}/.vscode/.env",
+            "env": {
+                "SERVER_PORT": "9000",
+                "EUREKA_URI": "http://localhost:8761/eureka/",
+                "EUREKA_INSTANCE_HOSTNAME": "localhost",
+                "EUREKA_INSTANCE_PREFER_IP_ADDRESS": "true",
+                "EUREKA_INSTANCE_IP_ADDRESS": "127.0.0.1",
+                "SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI": "http://localhost:9000",
+                "SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI": "http://localhost:9000/oauth2/jwks",
+                "MSA_URL": "http://localhost:8081"
+            },
+            "javaExec": "C:/Program Files/Eclipse Adoptium/jdk-21.0.2.13-hotspot/bin/java.exe",
+            "console": "integratedTerminal",
+            "vmArgs": "-Xms64m -Xmx256m"
+        },
+        {
+            "type": "java",
+            "name": "msa (local MySQL)",
+            "request": "launch",
+            "mainClass": "com.microservicioa.msa.MsaApplication",
+            "projectName": "msa",
+            "cwd": "${workspaceFolder}/msa",
+            "envFile": "${workspaceFolder}/.vscode/.env",
+            "env": {
+                "SERVER_PORT": "8081",
+                "EUREKA_URI": "http://localhost:8761/eureka/",
+                "EUREKA_INSTANCE_HOSTNAME": "localhost",
+                "EUREKA_INSTANCE_PREFER_IP_ADDRESS": "true",
+                "EUREKA_INSTANCE_IP_ADDRESS": "127.0.0.1",
+                "SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI": "http://localhost:9000",
+                "SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI": "http://localhost:9000/oauth2/jwks",
+                "MSA_URL": "http://localhost:8081"
+            },
+            "javaExec": "C:/Program Files/Eclipse Adoptium/jdk-21.0.2.13-hotspot/bin/java.exe",
+            "console": "integratedTerminal",
+            "vmArgs": "-Xms64m -Xmx256m"
+        },
+        {
+            "type": "java",
+            "name": "microb (local MySQL)",
+            "request": "launch",
+            "mainClass": "com.microserviciob.microb.MicrobApplication",
+            "projectName": "microb",
+            "cwd": "${workspaceFolder}/microb",
+            "envFile": "${workspaceFolder}/.vscode/.env",
+            "env": {
+                "SERVER_PORT": "8082",
+                "EUREKA_URI": "http://localhost:8761/eureka/",
+                "EUREKA_INSTANCE_HOSTNAME": "localhost",
+                "EUREKA_INSTANCE_PREFER_IP_ADDRESS": "true",
+                "EUREKA_INSTANCE_IP_ADDRESS": "127.0.0.1",
+                "SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI": "http://localhost:9000",
+                "SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI": "http://localhost:9000/oauth2/jwks",
+                "MSA_URL": "http://localhost:8081"
+            },
+            "javaExec": "C:/Program Files/Eclipse Adoptium/jdk-21.0.2.13-hotspot/bin/java.exe",
+            "console": "integratedTerminal",
+            "vmArgs": "-Xms64m -Xmx256m"
+        },
+        {
+            "type": "java",
+            "name": "alumnos (local MySQL)",
+            "request": "launch",
+            "mainClass": "com.microservicio.alumnos.AlumnosApplication",
+            "projectName": "alumnos",
+            "cwd": "${workspaceFolder}/alumnos",
+            "envFile": "${workspaceFolder}/.vscode/.env",
+            "env": {
+                "SERVER_PORT": "8083",
+                "EUREKA_URI": "http://localhost:8761/eureka/",
+                "EUREKA_INSTANCE_HOSTNAME": "localhost",
+                "EUREKA_INSTANCE_PREFER_IP_ADDRESS": "true",
+                "EUREKA_INSTANCE_IP_ADDRESS": "127.0.0.1",
+                "SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI": "http://localhost:9000",
+                "SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI": "http://localhost:9000/oauth2/jwks",
+                "MSA_URL": "http://localhost:8081"
+            },
+            "javaExec": "C:/Program Files/Eclipse Adoptium/jdk-21.0.2.13-hotspot/bin/java.exe",
+            "console": "integratedTerminal",
+            "vmArgs": "-Xms64m -Xmx256m"
+        },
+        {
+            "type": "java",
+            "name": "asignaturas (local MySQL)",
+            "request": "launch",
+            "mainClass": "com.microservicio.asignaturas.AsignaturasApplication",
+            "projectName": "asignaturas",
+            "cwd": "${workspaceFolder}/asignaturas",
+            "envFile": "${workspaceFolder}/.vscode/.env",
+            "env": {
+                "SERVER_PORT": "8084",
+                "EUREKA_URI": "http://localhost:8761/eureka/",
+                "EUREKA_INSTANCE_HOSTNAME": "localhost",
+                "EUREKA_INSTANCE_PREFER_IP_ADDRESS": "true",
+                "EUREKA_INSTANCE_IP_ADDRESS": "127.0.0.1",
+                "SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI": "http://localhost:9000",
+                "SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI": "http://localhost:9000/oauth2/jwks",
+                "MSA_URL": "http://localhost:8081"
+            },
+            "javaExec": "C:/Program Files/Eclipse Adoptium/jdk-21.0.2.13-hotspot/bin/java.exe",
+            "console": "integratedTerminal",
+            "vmArgs": "-Xms64m -Xmx256m"
+        },
+        {
+            "type": "java",
+            "name": "serviciosocial (local MySQL)",
+            "request": "launch",
+            "mainClass": "com.microservicio.serviciosocial.ServiciosocialApplication",
+            "projectName": "serviciosocial",
+            "cwd": "${workspaceFolder}/serviciosocial",
+            "envFile": "${workspaceFolder}/.vscode/.env",
+            "env": {
+                "SERVER_PORT": "8085",
+                "EUREKA_URI": "http://localhost:8761/eureka/",
+                "EUREKA_INSTANCE_HOSTNAME": "localhost",
+                "EUREKA_INSTANCE_PREFER_IP_ADDRESS": "true",
+                "EUREKA_INSTANCE_IP_ADDRESS": "127.0.0.1",
+                "SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI": "http://localhost:9000",
+                "SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI": "http://localhost:9000/oauth2/jwks",
+                "MSA_URL": "http://localhost:8081"
+            },
+            "javaExec": "C:/Program Files/Eclipse Adoptium/jdk-21.0.2.13-hotspot/bin/java.exe",
+            "console": "integratedTerminal",
+            "vmArgs": "-Xms64m -Xmx256m"
+        },
+        {
+            "type": "java",
+            "name": "grupos (local MySQL)",
+            "request": "launch",
+            "mainClass": "com.grupos.grupos.GruposApplication",
+            "projectName": "grupos",
+            "cwd": "${workspaceFolder}/grupos",
+            "envFile": "${workspaceFolder}/.vscode/.env",
+            "env": {
+                "SERVER_PORT": "8086",
+                "EUREKA_URI": "http://localhost:8761/eureka/",
+                "EUREKA_INSTANCE_HOSTNAME": "localhost",
+                "EUREKA_INSTANCE_PREFER_IP_ADDRESS": "true",
+                "EUREKA_INSTANCE_IP_ADDRESS": "127.0.0.1",
+                "SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI": "http://localhost:9000",
+                "SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI": "http://localhost:9000/oauth2/jwks",
+                "MSA_URL": "http://localhost:8081"
+            },
+            "javaExec": "C:/Program Files/Eclipse Adoptium/jdk-21.0.2.13-hotspot/bin/java.exe",
+            "console": "integratedTerminal",
+            "vmArgs": "-Xms64m -Xmx256m"
+        },
+        {
+            "type": "java",
+            "name": "maestros (local MySQL)",
+            "request": "launch",
+            "mainClass": "com.maestros.maestros.MaestrosApplication",
+            "projectName": "maestros",
+            "cwd": "${workspaceFolder}/maestros",
+            "envFile": "${workspaceFolder}/.vscode/.env",
+            "env": {
+                "SERVER_PORT": "8087",
+                "EUREKA_URI": "http://localhost:8761/eureka/",
+                "EUREKA_INSTANCE_HOSTNAME": "localhost",
+                "EUREKA_INSTANCE_PREFER_IP_ADDRESS": "true",
+                "EUREKA_INSTANCE_IP_ADDRESS": "127.0.0.1",
+                "SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI": "http://localhost:9000",
+                "SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI": "http://localhost:9000/oauth2/jwks",
+                "MSA_URL": "http://localhost:8081"
+            },
+            "javaExec": "C:/Program Files/Eclipse Adoptium/jdk-21.0.2.13-hotspot/bin/java.exe",
+            "console": "integratedTerminal",
+            "vmArgs": "-Xms64m -Xmx256m"
+        },
+        {
+            "type": "java",
+            "name": "apigateway (local MySQL)",
+            "request": "launch",
+            "mainClass": "com.gateway.apigateway.ApigatewayApplication",
+            "projectName": "apigateway",
+            "cwd": "${workspaceFolder}/apigateway",
+            "envFile": "${workspaceFolder}/.vscode/.env",
+            "env": {
+                "SERVER_PORT": "8080",
+                "EUREKA_URI": "http://localhost:8761/eureka/",
+                "EUREKA_INSTANCE_HOSTNAME": "localhost",
+                "EUREKA_INSTANCE_PREFER_IP_ADDRESS": "true",
+                "EUREKA_INSTANCE_IP_ADDRESS": "127.0.0.1",
+                "SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI": "http://localhost:9000",
+                "SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI": "http://localhost:9000/oauth2/jwks",
+                "MSA_URL": "http://localhost:8081"
+            },
+            "javaExec": "C:/Program Files/Eclipse Adoptium/jdk-21.0.2.13-hotspot/bin/java.exe",
+            "console": "integratedTerminal",
+            "vmArgs": "-Xms64m -Xmx256m"
+        },
+        {
+            "type": "java",
             "name": "Spring Boot-AsignaturasApplication<asignaturas>",
             "request": "launch",
             "cwd": "${workspaceFolder}",
@@ -109,6 +329,25 @@
             "projectName": "maestros",
             "args": "",
             "envFile": "${workspaceFolder}/.env"
+        }
+    ],
+    "version": "0.2.0",
+    "compounds": [
+        {
+            "name": "Todos los microservicios (MySQL local)",
+            "configurations": [
+                "eurekaserver (local MySQL)",
+                "server (local MySQL)",
+                "msa (local MySQL)",
+                "microb (local MySQL)",
+                "alumnos (local MySQL)",
+                "asignaturas (local MySQL)",
+                "serviciosocial (local MySQL)",
+                "grupos (local MySQL)",
+                "maestros (local MySQL)",
+                "apigateway (local MySQL)"
+            ],
+            "stopAll": true
         }
     ]
 }
